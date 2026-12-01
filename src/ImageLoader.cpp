@@ -520,8 +520,9 @@ bool ImageLoader::LoadImageFromFile(
     // Read file into memory buffer
     std::ifstream file(pathUtf8, std::ios::binary | std::ios::ate);
     if (!file.is_open()) return false;
-    size_t fileSize = file.tellg();
-    if (fileSize == 0) return false;
+    std::streampos filePos = file.tellg();
+    if (filePos <= 0) return false;
+    size_t fileSize = static_cast<size_t>(filePos);
     file.seekg(0, std::ios::beg);
     std::vector<unsigned char> buffer(fileSize);
     file.read((char*)buffer.data(), fileSize);

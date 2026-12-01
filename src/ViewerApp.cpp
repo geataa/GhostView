@@ -96,6 +96,14 @@ void ViewerApp::LoadSettings() {
             Localization::SetLanguage(dwLang == 1 ? Language::English : Language::Turkish);
         }
 
+        DWORD dwOpacity = 0;
+        dwSize = sizeof(DWORD);
+        if (RegQueryValueExW(hKey, L"BgOpacityPct", nullptr, nullptr, (LPBYTE)&dwOpacity, &dwSize) == ERROR_SUCCESS) {
+            if (dwOpacity >= 5 && dwOpacity <= 95) {
+                m_bgOpacity = static_cast<float>(dwOpacity) / 100.0f;
+            }
+        }
+
         DWORD wx = 0, wy = 0, ww = 0, wh = 0;
         dwSize = sizeof(DWORD);
         bool hasRect = (RegQueryValueExW(hKey, L"WindowX", nullptr, nullptr, (LPBYTE)&wx, &dwSize) == ERROR_SUCCESS);
@@ -128,6 +136,9 @@ void ViewerApp::SaveSettings() {
 
         DWORD dwLang = (Localization::GetCurrentLanguage() == Language::English) ? 1 : 0;
         RegSetValueExW(hKey, L"Language", 0, REG_DWORD, (const BYTE*)&dwLang, sizeof(DWORD));
+
+        DWORD dwOpacity = static_cast<DWORD>(std::clamp(static_cast<int>(m_bgOpacity * 100.0f + 0.5f), 5, 95));
+        RegSetValueExW(hKey, L"BgOpacityPct", 0, REG_DWORD, (const BYTE*)&dwOpacity, sizeof(DWORD));
 
         RECT r = m_windowedRect;
         if (!m_isFullscreen && m_hwnd) {
@@ -1207,9 +1218,14 @@ void ViewerApp::SaveAs() {
         std::wstring savePath = szFile;
         GUID format = GUID_ContainerFormatPng;
         if (savePath.length() >= 4) {
-            std::wstring extLower = savePath.substr(savePath.length() - 4);
-            for (auto& c : extLower) c = towlower(c);
-            if (extLower == L".jpg" || (savePath.length() >= 5 && savePath.substr(savePath.length() - 5) == L".jpeg")) {
+            std::wstring extLower4 = savePath.substr(savePath.length() - 4);
+            for (auto& c : extLower4) c = towlower(c);
+            std::wstring extLower5;
+            if (savePath.length() >= 5) {
+                extLower5 = savePath.substr(savePath.length() - 5);
+                for (auto& c : extLower5) c = towlower(c);
+            }
+            if (extLower4 == L".jpg" || extLower5 == L".jpeg") {
                 format = GUID_ContainerFormatJpeg;
             }
         }
@@ -1229,9 +1245,14 @@ void ViewerApp::SaveAs() {
     if (!savePath.empty()) {
         GUID format = GUID_ContainerFormatPng;
         if (savePath.length() >= 4) {
-            std::wstring extLower = savePath.substr(savePath.length() - 4);
-            for (auto& c : extLower) c = towlower(c);
-            if (extLower == L".jpg" || (savePath.length() >= 5 && savePath.substr(savePath.length() - 5) == L".jpeg")) {
+            std::wstring extLower4 = savePath.substr(savePath.length() - 4);
+            for (auto& c : extLower4) c = towlower(c);
+            std::wstring extLower5;
+            if (savePath.length() >= 5) {
+                extLower5 = savePath.substr(savePath.length() - 5);
+                for (auto& c : extLower5) c = towlower(c);
+            }
+            if (extLower4 == L".jpg" || extLower5 == L".jpeg") {
                 format = GUID_ContainerFormatJpeg;
             }
         }
@@ -2394,7 +2415,11 @@ void ViewerApp::OnMouseMove(float mouseX, float mouseY) {
         float dNormY = (imgScreenH > 1.0f) ? (dy / imgScreenH) : 0.0f;
 
         D2D1_RECT_F r = m_cropRectAtDragStart;
-        bool isSymmetric = m_isCropSymmetric;
+#if defined(_WIN32)
+        bool isSymmetric = m_isCropSymmetric || ((GetKeyState(VK_MENU) & 0x8000) != 0);
+#else
+        bool isSymmetric = m_isCropSymmetric || (m_platform && m_platform->IsAltDown());
+#endif
 
         if (m_activeCropHandle == 8) {
             float w = r.right - r.left;

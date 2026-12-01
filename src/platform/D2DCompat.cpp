@@ -131,9 +131,11 @@ static void EnsureFontLoaded() {
 
     const char* fontPaths[] = {
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
         "/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf",
-        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
-        "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf"
     };
 
     for (const char* path : fontPaths) {
@@ -249,7 +251,7 @@ HRESULT ID2D1DeviceContext::CreateSolidColorBrush(const D2D1_COLOR_F& color, ID2
     if (!brush) return E_FAIL;
     auto b = new ID2D1SolidColorBrush();
     b->color = color;
-    b->opacity = color.a;
+    b->opacity = 1.0f;
     *brush = b;
     return S_OK;
 }
@@ -415,7 +417,8 @@ void ID2D1DeviceContext::DrawBitmap(
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
 
-    glColor4f(1.0f, 1.0f, 1.0f, opacity);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f(opacity, opacity, opacity, opacity);
 
     float u0 = 0.0f, v0 = 0.0f, u1 = 1.0f, v1 = 1.0f;
     if (src && bitmap->width > 0 && bitmap->height > 0) {
@@ -433,6 +436,7 @@ void ID2D1DeviceContext::DrawBitmap(
     glEnd();
 
     glDisable(GL_TEXTURE_2D);
+    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 }
 
 void ID2D1DeviceContext::DrawText(

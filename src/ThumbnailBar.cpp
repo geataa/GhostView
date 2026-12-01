@@ -313,13 +313,23 @@ bool ThumbnailBar::GenerateThumbnail(
             const unsigned char* p11 = img + (y1 * origW + x1) * 4;
 
             unsigned char* dst = &outData.pixels[(y * targetW + x) * 4];
+            float rgba[4];
             for (int c = 0; c < 4; ++c) {
                 float top = p00[c] * (1.0f - fx) + p10[c] * fx;
                 float bot = p01[c] * (1.0f - fx) + p11[c] * fx;
-                float val = top * (1.0f - fy) + bot * fy;
-                int dstIdx = (c == 0) ? 2 : ((c == 2) ? 0 : c); // RGBA -> BGRA
-                dst[dstIdx] = static_cast<unsigned char>(std::clamp(val, 0.0f, 255.0f));
+                rgba[c] = top * (1.0f - fy) + bot * fy;
             }
+            float a = rgba[3];
+            if (a < 255.0f) {
+                float af = a / 255.0f;
+                rgba[0] *= af;
+                rgba[1] *= af;
+                rgba[2] *= af;
+            }
+            dst[0] = static_cast<unsigned char>(std::clamp(rgba[2], 0.0f, 255.0f)); // B
+            dst[1] = static_cast<unsigned char>(std::clamp(rgba[1], 0.0f, 255.0f)); // G
+            dst[2] = static_cast<unsigned char>(std::clamp(rgba[0], 0.0f, 255.0f)); // R
+            dst[3] = static_cast<unsigned char>(std::clamp(a,       0.0f, 255.0f)); // A
         }
     }
 

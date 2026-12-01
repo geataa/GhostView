@@ -111,6 +111,7 @@ extern "C" {
     Cursor XCreateFontCursor(Display*, unsigned int);
     int XDefineCursor(Display*, Window, Cursor);
     int XFreeCursor(Display*, Cursor);
+    int XFree(void*);
 
     GLXContext glXCreateContext(Display*, XVisualInfo*, GLXContext, int);
     GLXFBConfig* glXChooseFBConfig(Display*, int, const int*, int*);
@@ -172,14 +173,21 @@ extern "C" {
 #define XC_right_side 96
 #define XC_bottom_side 16
 #define XC_left_side 70
+#define XC_sb_h_double_arrow 108
+#define XC_sb_v_double_arrow 116
 #define XC_sizing 120
 
 #define XK_Escape 0xff1b
 #define XK_Return 0xff0d
+#define XK_Home 0xff50
 #define XK_Left 0xff51
 #define XK_Up 0xff52
 #define XK_Right 0xff53
 #define XK_Down 0xff54
+#define XK_End 0xff57
+#define XK_KP_Enter 0xff8d
+#define XK_KP_Add 0xffab
+#define XK_KP_Subtract 0xffad
 #define XK_F11 0xffc8
 #define XK_space 0x0020
 #define XK_bracketleft 0x005b
@@ -251,6 +259,7 @@ bool PlatformLinux::Initialize(int width, int height, bool fullscreen) {
                 vi = v;
                 break;
             }
+            if (v) XFree(v);
         }
     }
 
@@ -267,6 +276,7 @@ bool PlatformLinux::Initialize(int width, int height, bool fullscreen) {
     }
 
     if (!vi) {
+        if (cfgs) XFree(cfgs);
         std::cerr << "Error: No suitable X11 visual found!\n";
         return false;
     }
@@ -297,6 +307,8 @@ bool PlatformLinux::Initialize(int width, int height, bool fullscreen) {
     );
 
     if (!m_window) {
+        XFree(vi);
+        if (cfgs) XFree(cfgs);
         std::cerr << "Error: XCreateWindow failed!\n";
         return false;
     }
@@ -345,6 +357,8 @@ bool PlatformLinux::Initialize(int width, int height, bool fullscreen) {
     } else {
         m_glContext = glXCreateContext(m_display, vi, nullptr, 1);
     }
+    XFree(vi);
+    if (cfgs) XFree(cfgs);
     if (!m_glContext) {
         std::cerr << "Error: glXCreateContext failed!\n";
         return false;
@@ -461,6 +475,9 @@ void PlatformLinux::Invalidate() {
 
 void PlatformLinux::SetCursor(LinuxCursor cursorType) {
     if (!m_display || !m_window) return;
+    if (m_hasCursor && m_currentCursor == cursorType) return;
+    m_currentCursor = cursorType;
+    m_hasCursor = true;
 
     unsigned int shape = XC_left_ptr;
     switch (cursorType) {
@@ -469,8 +486,8 @@ void PlatformLinux::SetCursor(LinuxCursor cursorType) {
     case LinuxCursor::Crosshair: shape = XC_crosshair; break;
     case LinuxCursor::SizeNWSE: shape = XC_top_left_corner; break;
     case LinuxCursor::SizeNESW: shape = XC_top_right_corner; break;
-    case LinuxCursor::SizeNS: shape = XC_sizing; break;
-    case LinuxCursor::SizeWE: shape = XC_sizing; break;
+    case LinuxCursor::SizeNS: shape = XC_sb_v_double_arrow; break;
+    case LinuxCursor::SizeWE: shape = XC_sb_h_double_arrow; break;
     }
 
     Cursor c = XCreateFontCursor(m_display, shape);
@@ -480,44 +497,63 @@ void PlatformLinux::SetCursor(LinuxCursor cursorType) {
     }
 }
 
-std::wstring PlatformLinux::OpenFileDialog(const std::wstring& title) {
-    std::string titleUtf8 = WideToUtf8(title);
-    std::string cmd = "zenity --file-selection --title=\"" + titleUtf8 + "\" --file-filter=\"Images | *.jpg *.jpeg *.png *.bmp *.gif *.webp *.ico *.tif *.tiff\" 2>/dev/null";
+static std::string ShellEscapeSingleQuote(const std::string& s) {
+    std::string out = "'";
+    for (char ch : s) {
+        if (ch == '\'') {
+            out += "'\\''";
+        } else {
+            out.push_back(ch);
+        }
+    }
+    out.push_back('\'');
+    return out;
+}
+
+static std::wstring RunDialogCommand(const std::string& cmd) {
     FILE* fp = popen(cmd.c_str(), "r");
     if (!fp) return L"";
 
     char buf[4096] = { 0 };
+    std::wstring result;
     if (fgets(buf, sizeof(buf) - 1, fp)) {
         size_t len = strlen(buf);
         while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r')) {
             buf[len - 1] = '\0';
             len--;
         }
-        pclose(fp);
-        return Utf8ToWide(buf);
+        result = Utf8ToWide(buf);
     }
     pclose(fp);
+    return result;
+}
+
+std::wstring PlatformLinux::OpenFileDialog(const std::wstring& title) {
+    std::string titleEsc = ShellEscapeSingleQuote(WideToUtf8(title));
+    if (system("command -v zenity >/dev/null 2>&1") == 0) {
+        std::string cmd = "zenity --file-selection --title=" + titleEsc +
+                          " --file-filter='Images | *.jpg *.jpeg *.png *.bmp *.gif *.webp *.ico *.tif *.tiff' 2>/dev/null";
+        return RunDialogCommand(cmd);
+    }
+    if (system("command -v kdialog >/dev/null 2>&1") == 0) {
+        std::string cmd = "kdialog --getopenfilename . '*.jpg *.jpeg *.png *.bmp *.gif *.webp *.ico *.tif *.tiff|Images' --title " + titleEsc + " 2>/dev/null";
+        return RunDialogCommand(cmd);
+    }
     return L"";
 }
 
 std::wstring PlatformLinux::SaveFileDialog(const std::wstring& title, const std::wstring& defaultExt) {
-    std::string titleUtf8 = WideToUtf8(title);
-    std::string extUtf8 = WideToUtf8(defaultExt);
-    std::string cmd = "zenity --file-selection --save --confirm-overwrite --title=\"" + titleUtf8 + "\" --filename=\"output." + extUtf8 + "\" 2>/dev/null";
-    FILE* fp = popen(cmd.c_str(), "r");
-    if (!fp) return L"";
-
-    char buf[4096] = { 0 };
-    if (fgets(buf, sizeof(buf) - 1, fp)) {
-        size_t len = strlen(buf);
-        while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r')) {
-            buf[len - 1] = '\0';
-            len--;
-        }
-        pclose(fp);
-        return Utf8ToWide(buf);
+    std::string titleEsc = ShellEscapeSingleQuote(WideToUtf8(title));
+    std::string filenameEsc = ShellEscapeSingleQuote("output." + WideToUtf8(defaultExt));
+    if (system("command -v zenity >/dev/null 2>&1") == 0) {
+        std::string cmd = "zenity --file-selection --save --confirm-overwrite --title=" + titleEsc +
+                          " --filename=" + filenameEsc + " 2>/dev/null";
+        return RunDialogCommand(cmd);
     }
-    pclose(fp);
+    if (system("command -v kdialog >/dev/null 2>&1") == 0) {
+        std::string cmd = "kdialog --getsavefilename " + filenameEsc + " '*.png *.jpg *.jpeg|Images' --title " + titleEsc + " 2>/dev/null";
+        return RunDialogCommand(cmd);
+    }
     return L"";
 }
 
@@ -589,6 +625,7 @@ bool PlatformLinux::PollEvents() {
             break;
 
         case MotionNotify:
+            m_altHeld = (ev.xmotion.state & Mod1Mask) != 0;
             if (m_isDraggingWindow) {
                 int dx = ev.xmotion.x_root - m_dragWinStartRootX;
                 int dy = ev.xmotion.y_root - m_dragWinStartRootY;
@@ -619,6 +656,7 @@ bool PlatformLinux::PollEvents() {
             bool shift = (ev.xbutton.state & ShiftMask) != 0;
             bool ctrl = (ev.xbutton.state & ControlMask) != 0;
             bool alt = (ev.xbutton.state & Mod1Mask) != 0;
+            m_altHeld = alt;
 
             if (ev.xbutton.button == 1) { // Left
                 uint32_t now = ev.xbutton.time;
@@ -691,17 +729,22 @@ bool PlatformLinux::PollEvents() {
             bool shift = (ev.xkey.state & ShiftMask) != 0;
             bool ctrl = (ev.xkey.state & ControlMask) != 0;
             bool alt = (ev.xkey.state & Mod1Mask) != 0;
+            m_altHeld = alt;
 
             wchar_t ch = 0;
             int code = 0;
 
             if (sym == XK_Escape) code = 27; // ESC
-            else if (sym == XK_Return) code = 13; // Enter
+            else if (sym == XK_Return || sym == XK_KP_Enter) code = 13; // Enter
+            else if (sym == XK_Home) code = 36;
+            else if (sym == XK_End) code = 35;
             else if (sym == XK_Left) code = 37;
             else if (sym == XK_Up) code = 38;
             else if (sym == XK_Right) code = 39;
             else if (sym == XK_Down) code = 40;
             else if (sym == XK_F11) code = 122;
+            else if (sym == XK_KP_Add) { code = '+'; ch = L'+'; }
+            else if (sym == XK_KP_Subtract) { code = '-'; ch = L'-'; }
             else if (sym == XK_bracketleft) ch = L'[';
             else if (sym == XK_bracketright) ch = L']';
             else if (sym >= 0x20 && sym <= 0x7E) {

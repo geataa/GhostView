@@ -175,35 +175,100 @@ update_mimeapps() {
     mkdir -p "$(dirname "$target")"
     touch "$target"
 
-    # [Default Applications] bölümü
-    if ! grep -q "^\[Default Applications\]" "$target"; then
-        printf '
-[Default Applications]
-' >> "$target"
-    fi
-    for mime in "${MIME_ARRAY[@]}"; do
-        if grep -q "^$mime=" "$target"; then
-            sed -i "s|^$mime=.*|$mime=ghostview.desktop|" "$target"
-        else
-            sed -i "/^\[Default Applications\]/a $mime=ghostview.desktop" "$target"
-        fi
-    done
+    local tmp_file
+    tmp_file="$(mktemp)"
+    local mime_joined
+    mime_joined="$(IFS=';'; echo "${MIME_ARRAY[*]}")"
 
-    # [Added Associations] bölümü
-    if ! grep -q "^\[Added Associations\]" "$target"; then
-        printf '
-[Added Associations]
-' >> "$target"
-    fi
-    for mime in "${MIME_ARRAY[@]}"; do
-        if grep -q "^$mime=" "$target"; then
-            if ! grep -q "^$mime=.*ghostview\.desktop" "$target"; then
-                sed -i "s|^$mime=|$mime=ghostview.desktop;|" "$target"
-            fi
-        else
-            sed -i "/^\[Added Associations\]/a $mime=ghostview.desktop;" "$target"
-        fi
-    done
+    awk -v mimes="$mime_joined" '
+    BEGIN {
+        n = split(mimes, arr, ";")
+        for (i = 1; i <= n; i++) {
+            if (arr[i] != "") target_mimes[arr[i]] = 1
+        }
+        in_def = 0; in_add = 0;
+        has_def = 0; has_add = 0;
+    }
+    /^\[.*\]/ {
+        if (in_def) {
+            for (i = 1; i <= n; i++) {
+                m = arr[i]
+                if (m != "" && !(m in seen_def)) print m "=ghostview.desktop"
+            }
+        }
+        if (in_add) {
+            for (i = 1; i <= n; i++) {
+                m = arr[i]
+                if (m != "" && !(m in seen_add)) print m "=ghostview.desktop;"
+            }
+        }
+        in_def = ($0 == "[Default Applications]")
+        in_add = ($0 == "[Added Associations]")
+        if (in_def) has_def = 1
+        if (in_add) has_add = 1
+        print
+        next
+    }
+    {
+        if (in_def) {
+            eq = index($0, "=")
+            if (eq > 0) {
+                k = substr($0, 1, eq - 1)
+                if (k in target_mimes) {
+                    seen_def[k] = 1
+                    print k "=ghostview.desktop"
+                    next
+                }
+            }
+        } else if (in_add) {
+            eq = index($0, "=")
+            if (eq > 0) {
+                k = substr($0, 1, eq - 1)
+                v = substr($0, eq + 1)
+                if (k in target_mimes) {
+                    seen_add[k] = 1
+                    if (index(v, "ghostview.desktop") == 0) {
+                        print k "=ghostview.desktop;" v
+                    } else {
+                        print $0
+                    }
+                    next
+                }
+            }
+        }
+        print
+    }
+    END {
+        if (in_def) {
+            for (i = 1; i <= n; i++) {
+                m = arr[i]
+                if (m != "" && !(m in seen_def)) print m "=ghostview.desktop"
+            }
+        }
+        if (in_add) {
+            for (i = 1; i <= n; i++) {
+                m = arr[i]
+                if (m != "" && !(m in seen_add)) print m "=ghostview.desktop;"
+            }
+        }
+        if (!has_def) {
+            print ""
+            print "[Default Applications]"
+            for (i = 1; i <= n; i++) {
+                m = arr[i]
+                if (m != "") print m "=ghostview.desktop"
+            }
+        }
+        if (!has_add) {
+            print ""
+            print "[Added Associations]"
+            for (i = 1; i <= n; i++) {
+                m = arr[i]
+                if (m != "") print m "=ghostview.desktop;"
+            }
+        }
+    }
+    ' "$target" > "$tmp_file" && mv "$tmp_file" "$target"
 }
 
 update_mimeapps "$MIMEAPPS_CONFIG"

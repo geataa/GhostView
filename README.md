@@ -6,9 +6,9 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat&logo=c%2B%2B" alt="C++17" />
-  <img src="https://img.shields.io/badge/Graphics-Direct2D%20%7C%20DirectComposition-7B42BC?style=flat" alt="Direct2D" />
-  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?style=flat&logo=windows" alt="Windows" />
-  <img src="https://img.shields.io/badge/Size-~370%20KB%20(Single%20Binary)-brightgreen?style=flat" alt="Size" />
+  <img src="https://img.shields.io/badge/Graphics-Direct2D%20%7C%20OpenGL%20X11-7B42BC?style=flat" alt="Direct2D & OpenGL" />
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Debian%20Linux-0078D6?style=flat" alt="Windows & Debian Linux" />
+  <a href="https://github.com/geataa/GhostView/releases/latest"><img src="https://img.shields.io/github/v/release/geataa/GhostView?style=flat&color=brightgreen" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Methodology-Vibe%20Coding-ff69b4?style=flat" alt="Vibe Coding" />
   <img src="https://img.shields.io/badge/Language-English%20%7C%20Turkish-blue?style=flat" alt="Bilingual" />
 </p>
@@ -16,7 +16,19 @@
 ---
 
 > 💡 **Development Philosophy:**  
-> This project was brought to life from scratch using the **vibe coding** philosophy and an AI-augmented concurrent programming approach. Architectural decisions, Direct2D/DirectComposition GPU optimizations, interactive tooling, and UX flow loops were engineered end-to-end through interactive AI pair programming.
+> This project was brought to life from scratch using the **vibe coding** philosophy and an AI-augmented concurrent programming approach. Architectural decisions, Direct2D/DirectComposition & X11/OpenGL GPU optimizations, interactive tooling, and UX flow loops were engineered end-to-end through interactive AI pair programming.
+
+---
+
+## 📦 Download (GitHub Releases)
+
+Pre-built binaries for **Windows** and **Debian/Ubuntu Linux** are distributed cleanly via **[GitHub Releases](https://github.com/geataa/GhostView/releases/latest)**:
+
+| Platform | Package | Installation |
+|---|---|---|
+| **Windows 10 / 11 (x64)** | `GhostView-v1.0.1-windows-x64.zip` | Extract and run `GhostView.exe` (or run `set_default.bat`) |
+| **Debian / Ubuntu (`.deb`)** | `ghostview_1.0.1_amd64.deb` | `sudo apt install ./ghostview_1.0.1_amd64.deb` |
+| **Linux Portable (`.tar.gz`)** | `GhostView-v1.0.1-linux-x64.tar.gz` | Extract and run `./GhostView` (or `./set_default.sh` for desktop integration) |
 
 ---
 
@@ -53,9 +65,10 @@
 ## 🌟 Highlights & Key Features
 
 - 👻 **Ghost Viewport (Frameless Floating Canvas):**  
-  No clunky window borders, titlebars, or sluggish menu strips. Your desktop is dimmed (75–80%) across fullscreen while your photo floats suspended with subtle drop-shadow depth.
-- ⚡ **Direct GPU Acceleration (Direct2D + DirectComposition + WIC):**  
-  Harnesses the direct power of your GPU for rock-solid 60 FPS smooth zooming, panning, and rotation with virtually instant (0 ms) cold startup.
+  No clunky window borders, titlebars, or sluggish menu strips. Your desktop is dimmed (translucent glass overlay) across fullscreen while your photo floats suspended with subtle drop-shadow depth.
+- ⚡ **Cross-Platform GPU Acceleration:**  
+  - **Windows:** Native Direct2D + DirectComposition + WIC for rock-solid 60 FPS zooming, panning, and rotation with instant cold startup.
+  - **Debian / Ubuntu Linux:** Native X11 + OpenGL (GLX) with 32-bit ARGB composited window transparency and `stb_image` / `stb_truetype` rendering.
 - 🎞️ **Animated GIF Support:**  
   Precise multi-frame delay timing and buttery-smooth animated GIF playback.
 - ✂️ **Advanced Interactive Crop Toolbar (`C`):**  
@@ -67,11 +80,11 @@
 - ↩️ **Undo (`Ctrl+Z`) & 💾 Save As (`Ctrl+S`):**  
   15-step undo history buffer with 32-bit PNG (preserving alpha transparency) and JPEG export capabilities.
 - 🌐 **Intelligent Bilingual System (English & Turkish):**  
-  Auto-detects Windows system display language (`GetUserDefaultUILanguage`). Toggle dynamically at any time with the `[EN]` / `[TR]` HUD button or `T` key, persisting your preference in the Windows Registry.
+  Auto-detects OS language (`GetUserDefaultUILanguage` on Windows, `LC_ALL`/`LANG` on Linux). Toggle dynamically at any time with the `[EN]` / `[TR]` HUD button or `T` key, persisting your preference in the Windows Registry or `~/.config/ghostview/settings.conf`.
 - 🖼️ **Picasa-Inspired Async Filmstrip:**  
   Seamless thumbnail navigation bar at the bottom. Powered by an independent background worker thread ensuring zero UI stutter even in directories with thousands of high-resolution images.
 - 📦 **100% Portable Single Binary:**  
-  A single standalone `GhostView.exe` executable (~370 KB). Zero dependencies—no .NET Runtime, WebView2, or heavy Qt runtimes needed.
+  Standalone `GhostView.exe` (~390 KB on Windows) and `GhostView` (~445 KB on Linux). Zero bloated runtime dependencies—no .NET, WebView2, Electron, or Qt needed.
 
 ---
 
@@ -101,23 +114,45 @@
 | **R / L** | Rotate 90° Clockwise / Counter-Clockwise |
 | **F11** | Toggle Fullscreen / Windowed Mode |
 | **O** | Open File Dialog |
-| **[ / ]** | Adjust desktop background dimming opacity |
+| **[ / ]** or **Ctrl + Wheel** | Adjust desktop background dimming opacity (saved across sessions) |
 | **Drag & Drop** | Drop any image directly onto the window |
 
 ---
 
 ## 🚀 Quick Start
 
-1. Simply run the standalone [`GhostView.exe`](GhostView.exe) binary included in this repo. No installation required.
+### Windows
+1. Download `GhostView-v1.0.1-windows-x64.zip` from [GitHub Releases](https://github.com/geataa/GhostView/releases/latest) and run `GhostView.exe`.
 2. **To Set as Windows Default Photo Viewer:**
-   - Right-click [`set_default.bat`](set_default.bat) and run as Administrator (or double-click it).
-   - In the Windows Default Apps settings window that appears, select **GhostView** as your default photo viewer.
+   - Run [`set_default.bat`](set_default.bat) as Administrator (or double-click it) and select **GhostView** in Windows Default Apps.
+
+### Debian / Ubuntu Linux
+1. **Recommended (`.deb` package):**
+   ```bash
+   sudo apt install ./ghostview_1.0.1_amd64.deb
+   ```
+   *(Optional for Open/Save dialogs: `sudo apt install zenity` or `kdialog`.)*
+2. **Portable (`.tar.gz`):**
+   ```bash
+   tar -xzf GhostView-v1.0.1-linux-x64.tar.gz
+   cd GhostView-v1.0.1-linux-x64
+   ./GhostView path/to/image.png
+   ```
+   To register **GhostView** as your default image & GIF viewer in GNOME/KDE/XFCE:
+   ```bash
+   ./set_default.sh
+   ```
+   To uninstall user-level desktop integration:
+   ```bash
+   ./uninstall_default.sh
+   ```
 
 ---
 
 ## 🛠️ Building from Source
 
-Building with MSVC (Visual Studio 2022 C++ build tools) is straightforward:
+### Windows (MSVC / CMake)
+Using Visual Studio 2022 C++ build tools:
 
 ```cmd
 build.bat
@@ -126,13 +161,34 @@ build.bat
 Or using CMake:
 
 ```cmd
-mkdir build
-cd build
-cmake ..
-cmake --build . --config Release
+cmake -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
 ```
 
-Output: `GhostView.exe` (~370 KB standalone portable executable).
+### Debian / Ubuntu Linux (`g++` / `make` / `CMake`)
+Install compiler and runtime/dev libraries:
+
+```bash
+sudo apt update
+sudo apt install -y g++ make libx11-6 libgl1
+```
+
+Build using the included script (`Makefile`):
+
+```bash
+chmod +x build.sh
+./build.sh
+```
+
+Or build using CMake (requires `libx11-dev` and `libgl-dev`):
+
+```bash
+sudo apt install -y cmake libx11-dev libgl-dev
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+```
+
+Output: `./GhostView` (standalone Linux binary).
 
 ---
 

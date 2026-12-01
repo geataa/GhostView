@@ -1,0 +1,11 @@
+* text=auto
+*.sh text eol=lf
+Makefile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.bat text eol=crlf
+*.reg text eol=crlf
+*.png binary
+*.ico binary
+*.jpg binary
+*.gif binary

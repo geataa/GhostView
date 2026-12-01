@@ -30,6 +30,10 @@ if (WIN32)
         GhostView.rc
     )
 
+    if (MSVC)
+        set_property(TARGET GhostView PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    endif()
+
     target_link_libraries(GhostView PRIVATE
         d3d11
         dxgi

@@ -178,7 +178,11 @@ void HudRenderer::LayoutButtons(float screenWidth, float screenHeight) {
     float barHeight = 56.0f * m_dpiScale;
     float bottomMargin = 30.0f * m_dpiScale;
 
+#if defined(_WIN32)
     std::wstring fsIcon = m_isFullscreen ? L"\x2750" : L"\x26F6";
+#else
+    std::wstring fsIcon = m_isFullscreen ? L"\x2750" : L"\x25A1";
+#endif
 
     std::wstring aspectLabel = Localization::Get(StringId::AspectFit);
     std::wstring aspectTooltip = Localization::Get(StringId::TooltipAspectFit);
@@ -218,7 +222,11 @@ void HudRenderer::LayoutButtons(float screenWidth, float screenHeight) {
         { HudAction::RotateLeft,       L"\x21BA",       Localization::Get(StringId::TooltipRotateLeft), 40.0f },
         { HudAction::RotateRight,      L"\x21BB",       Localization::Get(StringId::TooltipRotateRight), 40.0f },
         { HudAction::Crop,             L"\x2702",       Localization::Get(StringId::TooltipCrop), 44.0f },
+#if defined(_WIN32)
+        { HudAction::MagicErase,       L"\x2728",       Localization::Get(StringId::TooltipMagicErase), 44.0f },
+#else
         { HudAction::MagicErase,       L"\x2726",       Localization::Get(StringId::TooltipMagicErase), 44.0f },
+#endif
         { HudAction::Undo,             L"\x21A9",       Localization::Get(StringId::TooltipUndo), 44.0f },
 #if defined(_WIN32)
         { HudAction::SaveAs,           L"\xE105",       Localization::Get(StringId::TooltipSaveAs), 44.0f },

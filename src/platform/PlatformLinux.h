@@ -41,6 +41,7 @@ public:
     // Window dragging in windowed mode
     void StartWindowDrag(int rootX = -1, int rootY = -1);
     bool IsDraggingWindow() const { return m_isDraggingWindow; }
+    bool IsAltDown() const { return m_altHeld; }
 
     // Dialogs
     std::wstring OpenFileDialog(const std::wstring& title);
@@ -92,6 +93,9 @@ private:
     int m_dragWinStartWinY = 0;
     bool m_isFullscreen = false;
     bool m_shouldClose = false;
+    bool m_altHeld = false;
+    LinuxCursor m_currentCursor = LinuxCursor::Arrow;
+    bool m_hasCursor = false;
     uint32_t m_lastTick = 0;
 };
 

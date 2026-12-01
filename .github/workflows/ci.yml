@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    name: Windows (MSVC CMake)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build Release
+        run: cmake --build build --config Release
+
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          if (!(Test-Path "build/Release/GhostView.exe")) {
+            Write-Error "GhostView.exe was not produced!"
+            exit 1
+          }
+          Get-Item "build/Release/GhostView.exe" | Select-Object Name, Length
+
+  build-linux-debian:
+    name: Debian Linux (Bookworm)
+    runs-on: ubuntu-latest
+    container:
+      image: debian:bookworm
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends g++ make cmake libx11-dev libgl-dev ca-certificates
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build with build.sh (Makefile)
+        run: |
+          bash -n set_default.sh
+          bash -n uninstall_default.sh
+          bash -n packaging/build_deb.sh
+          bash ./build.sh
+          test -x ./GhostView
+          ldd ./GhostView
+
+      - name: Build with CMake
+        run: |
+          cmake -B build-cmake -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-cmake --parallel
+          test -x build-cmake/GhostView

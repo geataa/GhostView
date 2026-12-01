@@ -10,9 +10,11 @@ out/
 *.exp
 *.lib
 
-# Track standalone portable executable
-!GhostView.exe
-!GhostView
+# Compiled binaries (distributed via GitHub Releases)
+GhostView
+GhostView.exe
+releases/
+dist/
 
 # Test assets
 test_images/
