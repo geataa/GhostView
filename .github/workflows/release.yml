@@ -31,7 +31,7 @@ jobs:
 
       - name: Configure and build Release
         run: |
-          cmake -B build -G "Visual Studio 17 2022" -A x64
+          cmake -B build -A x64
           cmake --build build --config Release
 
       - name: Package Windows ZIP
