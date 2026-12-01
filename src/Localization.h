@@ -31,6 +31,8 @@ enum class StringId {
     TooltipLanguage,
     TooltipFullscreen,
     TooltipClose,
+    TooltipAbout,
+    AboutOpenGitHub,
 
     ToastCropMode,
     ToastImageCropped,

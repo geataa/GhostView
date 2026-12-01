@@ -35,28 +35,28 @@ Pre-built binaries for **Windows** and **Debian/Ubuntu Linux** are distributed c
 ## 📸 Screenshots & UI Showcase
 
 <p align="center">
-  <img src="ScreenShots/Screen%20Shot%202026-09-06%20at%2012.56.41.421%20AM.png" alt="GhostView Control HUD and Picasa Filmstrip" width="100%" />
+  <img src="docs/screenshots/Screen%20Shot%202026-09-06%20at%2012.56.41.421%20AM.png" alt="GhostView Control HUD and Picasa Filmstrip" width="100%" />
   <em>Interactive Floating HUD & Asynchronous Filmstrip Navigation over Dimmed Desktop</em>
 </p>
 
 <br/>
 
 <p align="center">
-  <img src="ScreenShots/Screen%20Shot%202026-09-06%20at%2012.57.57.536%20AM.png" alt="GhostView Ultrawide Panoramic View" width="100%" />
+  <img src="docs/screenshots/Screen%20Shot%202026-09-06%20at%2012.57.57.536%20AM.png" alt="GhostView Ultrawide Panoramic View" width="100%" />
   <em>Ultrawide Panoramic Viewing with Smooth GPU Acceleration</em>
 </p>
 
 <br/>
 
 <p align="center">
-  <img src="ScreenShots/Screen%20Shot%202026-09-06%20at%2012.58.07.435%20AM.png" alt="GhostView Fullscreen Filmstrip Gallery" width="100%" />
+  <img src="docs/screenshots/Screen%20Shot%202026-09-06%20at%2012.58.07.435%20AM.png" alt="GhostView Fullscreen Filmstrip Gallery" width="100%" />
   <em>High-Density Thumbnail Filmstrip with Multi-Threaded Background Decoding</em>
 </p>
 
 <br/>
 
 <p align="center">
-  <img src="ScreenShots/Screen%20Shot%202026-09-06%20at%2012.56.37.889%20AM.png" alt="GhostView Pure Immersive Floating Canvas" width="100%" />
+  <img src="docs/screenshots/Screen%20Shot%202026-09-06%20at%2012.56.37.889%20AM.png" alt="GhostView Pure Immersive Floating Canvas" width="100%" />
   <em>Pure Ghost Viewport Canvas — Frameless Floating Window with Ambient Drop Shadow</em>
 </p>
 
@@ -114,6 +114,7 @@ Pre-built binaries for **Windows** and **Debian/Ubuntu Linux** are distributed c
 | **R / L** | Rotate 90° Clockwise / Counter-Clockwise |
 | **F11** | Toggle Fullscreen / Windowed Mode |
 | **O** | Open File Dialog |
+| **I** | Toggle About (version & GitHub info) |
 | **[ / ]** or **Ctrl + Wheel** | Adjust desktop background dimming opacity (saved across sessions) |
 | **Drag & Drop** | Drop any image directly onto the window |
 
@@ -124,7 +125,7 @@ Pre-built binaries for **Windows** and **Debian/Ubuntu Linux** are distributed c
 ### Windows
 1. Download `GhostView-v1.0.1-windows-x64.zip` from [GitHub Releases](https://github.com/geataa/GhostView/releases/latest) and run `GhostView.exe`.
 2. **To Set as Windows Default Photo Viewer:**
-   - Run [`set_default.bat`](set_default.bat) as Administrator (or double-click it) and select **GhostView** in Windows Default Apps.
+   - Run [`set_default.bat`](scripts/windows/set_default.bat) (or `set_default.bat` in the extracted release folder) as Administrator and select **GhostView** in Windows Default Apps.
 
 ### Debian / Ubuntu Linux
 1. **Recommended (`.deb` package):**
@@ -155,7 +156,7 @@ Pre-built binaries for **Windows** and **Debian/Ubuntu Linux** are distributed c
 Using Visual Studio 2022 C++ build tools:
 
 ```cmd
-build.bat
+scripts\windows\build.bat
 ```
 
 Or using CMake:
@@ -176,8 +177,8 @@ sudo apt install -y g++ make libx11-6 libgl1
 Build using the included script (`Makefile`):
 
 ```bash
-chmod +x build.sh
-./build.sh
+chmod +x scripts/linux/build.sh
+./scripts/linux/build.sh
 ```
 
 Or build using CMake (requires `libx11-dev` and `libgl-dev`):

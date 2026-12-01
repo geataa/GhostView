@@ -1,4 +1,5 @@
 #include "ViewerApp.h"
+#include "AppVersion.h"
 #include <sstream>
 #include <algorithm>
 #include <deque>
@@ -730,6 +731,14 @@ void ViewerApp::ToggleLanguage() {
     m_hud.ShowToast(Localization::Get(StringId::ToastLangSwitched));
     m_hud.ResetIdleTimer();
     Render();
+}
+
+void ViewerApp::OpenGitHubRepo() {
+#if defined(_WIN32)
+    ShellExecuteW(nullptr, L"open", GHOSTVIEW_REPO_URL, nullptr, nullptr, SW_SHOWNORMAL);
+#else
+    (void)system("xdg-open 'https://github.com/geataa/GhostView' >/dev/null 2>&1 &");
+#endif
 }
 
 void ViewerApp::Invalidate() {
@@ -2175,6 +2184,8 @@ LRESULT ViewerApp::HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
         case HudAction::SaveAs: SaveAs(); break;
         case HudAction::ToggleLanguage: ToggleLanguage(); break;
         case HudAction::ToggleFullscreen: ToggleFullscreen(); break;
+        case HudAction::ToggleAbout: m_hud.SetAboutVisible(!m_hud.IsAboutVisible()); Render(); break;
+        case HudAction::OpenGitHub: OpenGitHubRepo(); break;
         case HudAction::Close: PostQuitMessage(0); break;
         default: break;
         }
@@ -2241,8 +2252,15 @@ LRESULT ViewerApp::HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
         case 'T':
             ToggleLanguage();
             return 0;
+        case 'I':
+            m_hud.SetAboutVisible(!m_hud.IsAboutVisible());
+            Render();
+            return 0;
         case VK_ESCAPE:
-            if (m_isCropping) {
+            if (m_hud.IsAboutVisible()) {
+                m_hud.SetAboutVisible(false);
+                Render();
+            } else if (m_isCropping) {
                 CancelCrop();
             } else if (m_isErasing) {
                 ToggleEraseMode();
@@ -2742,6 +2760,8 @@ void ViewerApp::OnMouseUp(int button, float mouseX, float mouseY) {
     case HudAction::SaveAs: SaveAs(); break;
     case HudAction::ToggleLanguage: ToggleLanguage(); break;
     case HudAction::ToggleFullscreen: ToggleFullscreen(); break;
+    case HudAction::ToggleAbout: m_hud.SetAboutVisible(!m_hud.IsAboutVisible()); Render(); break;
+    case HudAction::OpenGitHub: OpenGitHubRepo(); break;
     case HudAction::Close:
 #if defined(_WIN32)
         PostQuitMessage(0);
@@ -2842,8 +2862,15 @@ void ViewerApp::OnKeyDown(int keyCode, wchar_t keyChar, bool shift, bool alt, bo
     case 'T':
         ToggleLanguage();
         return;
+    case 'I':
+        m_hud.SetAboutVisible(!m_hud.IsAboutVisible());
+        Render();
+        return;
     case 27: // VK_ESCAPE
-        if (m_isCropping) {
+        if (m_hud.IsAboutVisible()) {
+            m_hud.SetAboutVisible(false);
+            Render();
+        } else if (m_isCropping) {
             CancelCrop();
         } else if (m_isErasing) {
             ToggleEraseMode();

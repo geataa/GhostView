@@ -93,6 +93,10 @@ const wchar_t* Localization::Get(StringId id) {
         return tr ? L"Tam Ekran / Küçük Ekran (F11 / Enter)" : L"Fullscreen / Windowed (F11 / Enter)";
     case StringId::TooltipClose:
         return tr ? L"Kapat (ESC)" : L"Close (ESC)";
+    case StringId::TooltipAbout:
+        return tr ? L"Hakkında (I)" : L"About (I)";
+    case StringId::AboutOpenGitHub:
+        return tr ? L"GitHub Deposunu Aç" : L"Open GitHub Repository";
 
     case StringId::ToastCropMode:
         return tr ? L"Kırpma: Enter = Onayla | ESC = İptal" : L"Crop: Enter = Apply | ESC = Cancel";

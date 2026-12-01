@@ -1,5 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
+pushd "%~dp0..\.."
 
 echo ========================================================
 echo   GhostView - MSVC Derleyici Scripti
@@ -21,6 +22,7 @@ if exist "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\B
 
 if "%VCVARS%"=="" (
     echo HATA: Visual Studio C++ araclari bulunamadi!
+    popd
     pause
     exit /b 1
 )
@@ -30,11 +32,11 @@ call "%VCVARS%"
 
 echo.
 echo Kaynaklar derleniyor (Icon ve Manifest)...
-rc /nologo /fo bin\GhostView.res GhostView.rc
+rc /nologo /fo bin\GhostView.res assets\GhostView.rc
 
 echo.
 echo Derleme basliyor...
-cl /nologo /W3 /O2 /MT /EHsc /std:c++17 /utf-8 ^
+cl /nologo /W3 /O2 /MT /EHsc /std:c++17 /utf-8 /Fo:bin\ ^
     src\main.cpp ^
     src\ViewerApp.cpp ^
     src\ImageLoader.cpp ^
@@ -49,14 +51,16 @@ cl /nologo /W3 /O2 /MT /EHsc /std:c++17 /utf-8 ^
     d3d11.lib dxgi.lib d2d1.lib dwrite.lib dcomp.lib windowscodecs.lib propsys.lib shlwapi.lib comdlg32.lib shell32.lib user32.lib gdi32.lib ole32.lib advapi32.lib
 
 if %ERRORLEVEL% EQU 0 (
-    copy /Y bin\GhostView.exe GhostView.exe >nul
     echo.
     echo ========================================================
     echo   DERLEME BASARILI!
-    echo   Cikti: GhostView.exe
+    echo   Cikti: bin\GhostView.exe
     echo ========================================================
+    popd
 ) else (
+    set "ERR=%ERRORLEVEL%"
     echo.
-    echo DERLEME HATASI OLUSTU! Kod: %ERRORLEVEL%
-    exit /b %ERRORLEVEL%
+    echo DERLEME HATASI OLUSTU! Kod: !ERR!
+    popd
+    exit /b !ERR!
 )

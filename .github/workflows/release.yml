@@ -40,8 +40,8 @@ jobs:
           $tag = "${{ steps.ver.outputs.tag }}"
           New-Item -ItemType Directory -Force -Path dist/stage | Out-Null
           Copy-Item "build/Release/GhostView.exe" "dist/stage/GhostView.exe"
-          Copy-Item "set_default.bat" "dist/stage/set_default.bat"
-          Copy-Item "register_as_default.reg" "dist/stage/register_as_default.reg"
+          Copy-Item "scripts/windows/set_default.bat" "dist/stage/set_default.bat"
+          Copy-Item "scripts/windows/register_as_default.reg" "dist/stage/register_as_default.reg"
           Copy-Item "README.md" "dist/stage/README.md"
           Compress-Archive -Path "dist/stage/*" -DestinationPath "dist/GhostView-$tag-windows-x64.zip" -Force
 
@@ -76,7 +76,7 @@ jobs:
 
       - name: Build and strip Linux binary
         run: |
-          bash ./build.sh
+          bash ./scripts/linux/build.sh
           strip --strip-unneeded ./GhostView
           ldd ./GhostView
 
@@ -92,9 +92,9 @@ jobs:
           STAGE="dist/GhostView-${TAG}-linux-x64"
           mkdir -p "$STAGE"
           cp -f ./GhostView "$STAGE/GhostView"
-          cp -f ./set_default.sh "$STAGE/set_default.sh"
-          cp -f ./uninstall_default.sh "$STAGE/uninstall_default.sh"
-          cp -f ./ghostview.png "$STAGE/ghostview.png"
+          cp -f ./scripts/linux/set_default.sh "$STAGE/set_default.sh"
+          cp -f ./scripts/linux/uninstall_default.sh "$STAGE/uninstall_default.sh"
+          cp -f ./assets/ghostview.png "$STAGE/ghostview.png"
           cp -f ./README.md "$STAGE/README.md"
           chmod +x "$STAGE/GhostView" "$STAGE/set_default.sh" "$STAGE/uninstall_default.sh"
           tar -C dist -czf "dist/GhostView-${TAG}-linux-x64.tar.gz" "GhostView-${TAG}-linux-x64"
@@ -131,6 +131,15 @@ jobs:
           cd release-assets
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
+
+      - name: Delete existing release for tag if present
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release delete "$TAG" --repo "${{ github.repository }}" --yes
+          fi
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

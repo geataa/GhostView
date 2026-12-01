@@ -72,6 +72,7 @@ private:
     void CycleAspectMode();
     void SetAspectMode(AspectMode mode);
     void ToggleLanguage();
+    void OpenGitHubRepo();
 
     void ToggleCropMode();
     void ApplyCrop();

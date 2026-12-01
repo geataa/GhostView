@@ -45,10 +45,11 @@ jobs:
 
       - name: Build with build.sh (Makefile)
         run: |
-          bash -n set_default.sh
-          bash -n uninstall_default.sh
+          bash -n scripts/linux/build.sh
+          bash -n scripts/linux/set_default.sh
+          bash -n scripts/linux/uninstall_default.sh
           bash -n packaging/build_deb.sh
-          bash ./build.sh
+          bash ./scripts/linux/build.sh
           test -x ./GhostView
           ldd ./GhostView
 

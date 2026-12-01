@@ -27,7 +27,8 @@ if (WIN32)
         src/Localization.cpp
         src/CropToolbar.h
         src/CropToolbar.cpp
-        GhostView.rc
+        src/AppVersion.h
+        assets/GhostView.rc
     )
 
     if (MSVC)
@@ -67,6 +68,7 @@ else()
         src/Localization.cpp
         src/CropToolbar.h
         src/CropToolbar.cpp
+        src/AppVersion.h
         src/platform/D2DCompat.h
         src/platform/D2DCompat.cpp
         src/platform/PlatformLinux.h

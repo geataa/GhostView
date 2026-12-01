@@ -32,8 +32,8 @@ cp -f "$BINARY_PATH" "$PKG_ROOT/usr/bin/ghostview"
 chmod 0755 "$PKG_ROOT/usr/bin/ghostview"
 ln -sf ghostview "$PKG_ROOT/usr/bin/GhostView"
 
-if [ -f "$ROOT_DIR/ghostview.png" ]; then
-    cp -f "$ROOT_DIR/ghostview.png" "$PKG_ROOT/usr/share/icons/hicolor/256x256/apps/ghostview.png"
+if [ -f "$ROOT_DIR/assets/ghostview.png" ]; then
+    cp -f "$ROOT_DIR/assets/ghostview.png" "$PKG_ROOT/usr/share/icons/hicolor/256x256/apps/ghostview.png"
     chmod 0644 "$PKG_ROOT/usr/share/icons/hicolor/256x256/apps/ghostview.png"
 fi
 

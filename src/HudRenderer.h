@@ -28,6 +28,8 @@ enum class HudAction {
     SaveAs,
     ToggleLanguage,
     ToggleFullscreen,
+    ToggleAbout,
+    OpenGitHub,
     Close
 };
 
@@ -53,6 +55,19 @@ public:
     void SetCropActive(bool active) { m_isCropActive = active; m_needsRedraw = true; }
     void SetEraseActive(bool active) { m_isEraseActive = active; m_needsRedraw = true; }
     void SetCanUndo(bool canUndo) { m_canUndo = canUndo; m_needsRedraw = true; }
+    void SetAboutVisible(bool visible) {
+        if (m_showAbout != visible) {
+            m_showAbout = visible;
+            m_aboutCloseButton.isHovered = false;
+            m_aboutCloseButton.isPressed = false;
+            m_aboutLinkButton.isHovered = false;
+            m_aboutLinkButton.isPressed = false;
+            m_aboutDismissPressed = false;
+            if (visible) ResetIdleTimer();
+            m_needsRedraw = true;
+        }
+    }
+    bool IsAboutVisible() const { return m_showAbout; }
     void ShowToast(const std::wstring& message, float duration = 2.5f);
 
     void Update(float deltaTimeSeconds);
@@ -94,8 +109,12 @@ private:
     std::vector<HudButton> m_buttons;
     HudButton m_topCloseButton;
     HudButton m_topFullscreenButton;
+    HudButton m_topAboutButton;
+    HudButton m_aboutCloseButton;
+    HudButton m_aboutLinkButton;
 
     D2D1_RECT_F m_hudRect = {};
+    D2D1_RECT_F m_aboutCardRect = {};
     float m_idleSeconds = 0.0f;
     float m_alpha = 1.0f;
     bool m_needsRedraw = true;
@@ -106,6 +125,8 @@ private:
     bool m_isCropActive = false;
     bool m_isEraseActive = false;
     bool m_canUndo = false;
+    bool m_showAbout = false;
+    bool m_aboutDismissPressed = false;
     std::wstring m_toastMessage;
     float m_toastTimer = 0.0f;
 

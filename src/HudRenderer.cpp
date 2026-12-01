@@ -1,5 +1,6 @@
 #include "HudRenderer.h"
 #include "Localization.h"
+#include "AppVersion.h"
 #include <algorithm>
 
 #pragma comment(lib, "dwrite.lib")
@@ -160,6 +161,15 @@ void HudRenderer::Update(float deltaTimeSeconds) {
         m_needsRedraw = true;
     }
 
+    if (m_showAbout) {
+        m_idleSeconds = 0.0f;
+        if (m_alpha < 1.0f) {
+            m_alpha = 1.0f;
+            m_needsRedraw = true;
+        }
+        return;
+    }
+
     m_idleSeconds += deltaTimeSeconds;
     if (m_idleSeconds > 2.5f) {
         if (m_alpha > 0.0f) {
@@ -286,7 +296,7 @@ void HudRenderer::LayoutButtons(float screenWidth, float screenHeight) {
         curX += btnW + spacing;
     }
 
-    // Top-right buttons (Fullscreen & Close)
+    // Top-right buttons (About, Fullscreen & Close)
     float trSize = 42.0f * m_dpiScale;
     float trMargin = 16.0f * m_dpiScale;
     float trGap = 8.0f * m_dpiScale;
@@ -304,9 +314,45 @@ void HudRenderer::LayoutButtons(float screenWidth, float screenHeight) {
     m_topFullscreenButton.label = fsIcon;
     m_topFullscreenButton.tooltip = Localization::Get(StringId::TooltipFullscreen);
     m_topFullscreenButton.rect = D2D1::RectF(fsL, trMargin, fsR, trMargin + trSize);
+
+    float aboutR = fsL - trGap;
+    float aboutL = aboutR - trSize;
+    m_topAboutButton.action = HudAction::ToggleAbout;
+    m_topAboutButton.label = L"i";
+    m_topAboutButton.tooltip = Localization::Get(StringId::TooltipAbout);
+    m_topAboutButton.isActive = m_showAbout;
+    m_topAboutButton.rect = D2D1::RectF(aboutL, trMargin, aboutR, trMargin + trSize);
+
+    // Centered About card geometry
+    float cardW = (std::min)(screenWidth - 40.0f, 360.0f * m_dpiScale);
+    float cardH = 178.0f * m_dpiScale;
+    float cardL = (screenWidth - cardW) / 2.0f;
+    float cardT = (screenHeight - cardH) / 2.0f;
+    m_aboutCardRect = D2D1::RectF(cardL, cardT, cardL + cardW, cardT + cardH);
+
+    float abCloseSize = 28.0f * m_dpiScale;
+    float abPad = 12.0f * m_dpiScale;
+    m_aboutCloseButton.action = HudAction::ToggleAbout;
+    m_aboutCloseButton.label = L"\x2715";
+    m_aboutCloseButton.rect = D2D1::RectF(
+        m_aboutCardRect.right - abPad - abCloseSize,
+        m_aboutCardRect.top + abPad,
+        m_aboutCardRect.right - abPad,
+        m_aboutCardRect.top + abPad + abCloseSize
+    );
+
+    float linkW = cardW - 48.0f * m_dpiScale;
+    float linkH = 34.0f * m_dpiScale;
+    float linkL = (screenWidth - linkW) / 2.0f;
+    float linkB = m_aboutCardRect.bottom - 22.0f * m_dpiScale;
+    m_aboutLinkButton.action = HudAction::OpenGitHub;
+    m_aboutLinkButton.label = GHOSTVIEW_REPO_SHORT;
+    m_aboutLinkButton.tooltip = Localization::Get(StringId::AboutOpenGitHub);
+    m_aboutLinkButton.rect = D2D1::RectF(linkL, linkB - linkH, linkL + linkW, linkB);
 }
 
 bool HudRenderer::IsMouseOverHud(float mouseX, float mouseY) const {
+    if (m_showAbout) return true;
     if (m_alpha <= 0.05f) return false;
 
     if (mouseX >= m_hudRect.left && mouseX <= m_hudRect.right &&
@@ -314,7 +360,7 @@ bool HudRenderer::IsMouseOverHud(float mouseX, float mouseY) const {
         return true;
     }
 
-    if (mouseX >= m_topFullscreenButton.rect.left && mouseX <= m_topCloseButton.rect.right &&
+    if (mouseX >= m_topAboutButton.rect.left && mouseX <= m_topCloseButton.rect.right &&
         mouseY >= m_topCloseButton.rect.top && mouseY <= m_topCloseButton.rect.bottom) {
         return true;
     }
@@ -325,27 +371,56 @@ bool HudRenderer::IsMouseOverHud(float mouseX, float mouseY) const {
 void HudRenderer::OnMouseMove(float mouseX, float mouseY) {
     ResetIdleTimer();
 
+    auto hit = [&](const HudButton& b) {
+        return mouseX >= b.rect.left && mouseX <= b.rect.right &&
+               mouseY >= b.rect.top && mouseY <= b.rect.bottom;
+    };
+
     bool changed = false;
+
+    if (m_showAbout) {
+        bool abCloseHover = hit(m_aboutCloseButton);
+        if (m_aboutCloseButton.isHovered != abCloseHover) {
+            m_aboutCloseButton.isHovered = abCloseHover;
+            changed = true;
+        }
+        bool abLinkHover = hit(m_aboutLinkButton);
+        if (m_aboutLinkButton.isHovered != abLinkHover) {
+            m_aboutLinkButton.isHovered = abLinkHover;
+            changed = true;
+        }
+        bool trAboutHover = hit(m_topAboutButton);
+        if (m_topAboutButton.isHovered != trAboutHover) {
+            m_topAboutButton.isHovered = trAboutHover;
+            changed = true;
+        }
+        if (changed) m_needsRedraw = true;
+        return;
+    }
+
     for (auto& btn : m_buttons) {
-        bool hover = (mouseX >= btn.rect.left && mouseX <= btn.rect.right &&
-                      mouseY >= btn.rect.top && mouseY <= btn.rect.bottom);
+        bool hover = hit(btn);
         if (btn.isHovered != hover) {
             btn.isHovered = hover;
             changed = true;
         }
     }
 
-    bool trCloseHover = (mouseX >= m_topCloseButton.rect.left && mouseX <= m_topCloseButton.rect.right &&
-                         mouseY >= m_topCloseButton.rect.top && mouseY <= m_topCloseButton.rect.bottom);
+    bool trCloseHover = hit(m_topCloseButton);
     if (m_topCloseButton.isHovered != trCloseHover) {
         m_topCloseButton.isHovered = trCloseHover;
         changed = true;
     }
 
-    bool trFsHover = (mouseX >= m_topFullscreenButton.rect.left && mouseX <= m_topFullscreenButton.rect.right &&
-                      mouseY >= m_topFullscreenButton.rect.top && mouseY <= m_topFullscreenButton.rect.bottom);
+    bool trFsHover = hit(m_topFullscreenButton);
     if (m_topFullscreenButton.isHovered != trFsHover) {
         m_topFullscreenButton.isHovered = trFsHover;
+        changed = true;
+    }
+
+    bool trAboutHover = hit(m_topAboutButton);
+    if (m_topAboutButton.isHovered != trAboutHover) {
+        m_topAboutButton.isHovered = trAboutHover;
         changed = true;
     }
 
@@ -354,27 +429,57 @@ void HudRenderer::OnMouseMove(float mouseX, float mouseY) {
 
 bool HudRenderer::OnMouseDown(float mouseX, float mouseY) {
     ResetIdleTimer();
+    auto hit = [&](const HudButton& b) {
+        return mouseX >= b.rect.left && mouseX <= b.rect.right &&
+               mouseY >= b.rect.top && mouseY <= b.rect.bottom;
+    };
+
+    if (m_showAbout) {
+        if (hit(m_topAboutButton)) {
+            m_topAboutButton.isPressed = true;
+            m_needsRedraw = true;
+            return true;
+        }
+        if (hit(m_aboutCloseButton)) {
+            m_aboutCloseButton.isPressed = true;
+            m_needsRedraw = true;
+            return true;
+        }
+        if (hit(m_aboutLinkButton)) {
+            m_aboutLinkButton.isPressed = true;
+            m_needsRedraw = true;
+            return true;
+        }
+        bool insideCard = (mouseX >= m_aboutCardRect.left && mouseX <= m_aboutCardRect.right &&
+                           mouseY >= m_aboutCardRect.top && mouseY <= m_aboutCardRect.bottom);
+        m_aboutDismissPressed = !insideCard;
+        return true;
+    }
+
     bool handled = false;
 
     for (auto& btn : m_buttons) {
-        if (mouseX >= btn.rect.left && mouseX <= btn.rect.right &&
-            mouseY >= btn.rect.top && mouseY <= btn.rect.bottom) {
+        if (hit(btn)) {
             btn.isPressed = true;
             handled = true;
             m_needsRedraw = true;
         }
     }
 
-    if (mouseX >= m_topCloseButton.rect.left && mouseX <= m_topCloseButton.rect.right &&
-        mouseY >= m_topCloseButton.rect.top && mouseY <= m_topCloseButton.rect.bottom) {
+    if (hit(m_topCloseButton)) {
         m_topCloseButton.isPressed = true;
         handled = true;
         m_needsRedraw = true;
     }
 
-    if (mouseX >= m_topFullscreenButton.rect.left && mouseX <= m_topFullscreenButton.rect.right &&
-        mouseY >= m_topFullscreenButton.rect.top && mouseY <= m_topFullscreenButton.rect.bottom) {
+    if (hit(m_topFullscreenButton)) {
         m_topFullscreenButton.isPressed = true;
+        handled = true;
+        m_needsRedraw = true;
+    }
+
+    if (hit(m_topAboutButton)) {
+        m_topAboutButton.isPressed = true;
         handled = true;
         m_needsRedraw = true;
     }
@@ -383,14 +488,46 @@ bool HudRenderer::OnMouseDown(float mouseX, float mouseY) {
 }
 
 HudAction HudRenderer::OnMouseUp(float mouseX, float mouseY) {
+    auto hit = [&](const HudButton& b) {
+        return mouseX >= b.rect.left && mouseX <= b.rect.right &&
+               mouseY >= b.rect.top && mouseY <= b.rect.bottom;
+    };
+
+    if (m_showAbout) {
+        HudAction abResult = HudAction::None;
+        if (m_topAboutButton.isPressed) {
+            m_topAboutButton.isPressed = false;
+            m_needsRedraw = true;
+            if (hit(m_topAboutButton)) abResult = HudAction::ToggleAbout;
+        }
+        if (m_aboutCloseButton.isPressed) {
+            m_aboutCloseButton.isPressed = false;
+            m_needsRedraw = true;
+            if (hit(m_aboutCloseButton)) abResult = HudAction::ToggleAbout;
+        }
+        if (m_aboutLinkButton.isPressed) {
+            m_aboutLinkButton.isPressed = false;
+            m_needsRedraw = true;
+            if (hit(m_aboutLinkButton)) abResult = HudAction::OpenGitHub;
+        }
+        if (m_aboutDismissPressed) {
+            m_aboutDismissPressed = false;
+            bool insideCard = (mouseX >= m_aboutCardRect.left && mouseX <= m_aboutCardRect.right &&
+                               mouseY >= m_aboutCardRect.top && mouseY <= m_aboutCardRect.bottom);
+            if (!insideCard && !hit(m_topAboutButton)) {
+                abResult = HudAction::ToggleAbout;
+            }
+        }
+        return abResult;
+    }
+
     HudAction result = HudAction::None;
 
     for (auto& btn : m_buttons) {
         if (btn.isPressed) {
             btn.isPressed = false;
             m_needsRedraw = true;
-            if (mouseX >= btn.rect.left && mouseX <= btn.rect.right &&
-                mouseY >= btn.rect.top && mouseY <= btn.rect.bottom) {
+            if (hit(btn)) {
                 result = btn.action;
             }
         }
@@ -399,8 +536,7 @@ HudAction HudRenderer::OnMouseUp(float mouseX, float mouseY) {
     if (m_topCloseButton.isPressed) {
         m_topCloseButton.isPressed = false;
         m_needsRedraw = true;
-        if (mouseX >= m_topCloseButton.rect.left && mouseX <= m_topCloseButton.rect.right &&
-            mouseY >= m_topCloseButton.rect.top && mouseY <= m_topCloseButton.rect.bottom) {
+        if (hit(m_topCloseButton)) {
             result = m_topCloseButton.action;
         }
     }
@@ -408,9 +544,16 @@ HudAction HudRenderer::OnMouseUp(float mouseX, float mouseY) {
     if (m_topFullscreenButton.isPressed) {
         m_topFullscreenButton.isPressed = false;
         m_needsRedraw = true;
-        if (mouseX >= m_topFullscreenButton.rect.left && mouseX <= m_topFullscreenButton.rect.right &&
-            mouseY >= m_topFullscreenButton.rect.top && mouseY <= m_topFullscreenButton.rect.bottom) {
+        if (hit(m_topFullscreenButton)) {
             result = m_topFullscreenButton.action;
+        }
+    }
+
+    if (m_topAboutButton.isPressed) {
+        m_topAboutButton.isPressed = false;
+        m_needsRedraw = true;
+        if (hit(m_topAboutButton)) {
+            result = m_topAboutButton.action;
         }
     }
 
@@ -435,12 +578,17 @@ void HudRenderer::Render(
     m_pressBrush->SetOpacity(0.48f * m_alpha);
 
     // 1. Top-right buttons
-    auto drawTopBtn = [&](const HudButton& btn) {
+    auto drawTopBtn = [&](const HudButton& btn, IDWriteTextFormat* fmt) {
         float r = 21.0f * m_dpiScale;
         D2D1_ROUNDED_RECT rrect = D2D1::RoundedRect(btn.rect, r, r);
         d2dContext->FillRoundedRectangle(&rrect, m_bgBrush);
         d2dContext->DrawRoundedRectangle(&rrect, m_borderBrush, 1.2f);
-        if (btn.isPressed) {
+        if (btn.isActive) {
+            m_activeBrush->SetOpacity(0.55f * m_alpha);
+            m_activeBorderBrush->SetOpacity(0.95f * m_alpha);
+            d2dContext->FillRoundedRectangle(&rrect, m_activeBrush);
+            d2dContext->DrawRoundedRectangle(&rrect, m_activeBorderBrush, 1.4f);
+        } else if (btn.isPressed) {
             d2dContext->FillRoundedRectangle(&rrect, m_pressBrush);
         } else if (btn.isHovered) {
             d2dContext->FillRoundedRectangle(&rrect, m_hoverBrush);
@@ -448,14 +596,15 @@ void HudRenderer::Render(
         d2dContext->DrawText(
             btn.label.c_str(),
             static_cast<UINT32>(btn.label.length()),
-            m_textFormatTop,
+            fmt,
             btn.rect,
             m_textBrush
         );
     };
 
-    drawTopBtn(m_topFullscreenButton);
-    drawTopBtn(m_topCloseButton);
+    drawTopBtn(m_topAboutButton, m_textFormatText);
+    drawTopBtn(m_topFullscreenButton, m_textFormatTop);
+    drawTopBtn(m_topCloseButton, m_textFormatTop);
 
     // 2. Info label
     if (!imageInfo.empty()) {
@@ -616,6 +765,84 @@ void HudRenderer::Render(
             );
         }
     };
+    drawTopTooltip(m_topAboutButton);
     drawTopTooltip(m_topFullscreenButton);
     drawTopTooltip(m_topCloseButton);
+
+    // 6. Minimal About Card
+    if (m_showAbout) {
+        float cardR = 16.0f * m_dpiScale;
+        D2D1_ROUNDED_RECT cardRRect = D2D1::RoundedRect(m_aboutCardRect, cardR, cardR);
+        m_bgBrush->SetOpacity(0.96f);
+        m_borderBrush->SetOpacity(0.55f);
+        d2dContext->FillRoundedRectangle(&cardRRect, m_bgBrush);
+        d2dContext->DrawRoundedRectangle(&cardRRect, m_borderBrush, 1.4f);
+
+        // Card close button
+        float cR = 14.0f * m_dpiScale;
+        D2D1_ROUNDED_RECT closeRRect = D2D1::RoundedRect(m_aboutCloseButton.rect, cR, cR);
+        if (m_aboutCloseButton.isPressed) {
+            m_pressBrush->SetOpacity(0.55f);
+            d2dContext->FillRoundedRectangle(&closeRRect, m_pressBrush);
+        } else if (m_aboutCloseButton.isHovered) {
+            m_hoverBrush->SetOpacity(0.28f);
+            d2dContext->FillRoundedRectangle(&closeRRect, m_hoverBrush);
+        }
+        m_textBrush->SetOpacity(1.0f);
+        d2dContext->DrawText(
+            m_aboutCloseButton.label.c_str(),
+            static_cast<UINT32>(m_aboutCloseButton.label.length()),
+            m_textFormatSmall,
+            m_aboutCloseButton.rect,
+            m_textBrush
+        );
+
+        // Title + Version (single line)
+        std::wstring titleStr = L"GhostView  " GHOSTVIEW_VERSION;
+        D2D1_RECT_F titleRect = D2D1::RectF(
+            m_aboutCardRect.left + 20.0f * m_dpiScale,
+            m_aboutCardRect.top + 26.0f * m_dpiScale,
+            m_aboutCardRect.right - 20.0f * m_dpiScale,
+            m_aboutCardRect.top + 56.0f * m_dpiScale
+        );
+        d2dContext->DrawText(
+            titleStr.c_str(),
+            static_cast<UINT32>(titleStr.length()),
+            m_textFormatText,
+            titleRect,
+            m_textBrush
+        );
+
+        // Author (single line)
+        std::wstring authorStr = GHOSTVIEW_AUTHOR;
+        D2D1_RECT_F authorRect = D2D1::RectF(
+            m_aboutCardRect.left + 20.0f * m_dpiScale,
+            m_aboutCardRect.top + 64.0f * m_dpiScale,
+            m_aboutCardRect.right - 20.0f * m_dpiScale,
+            m_aboutCardRect.top + 92.0f * m_dpiScale
+        );
+        m_dimTextBrush->SetOpacity(0.92f);
+        d2dContext->DrawText(
+            authorStr.c_str(),
+            static_cast<UINT32>(authorStr.length()),
+            m_textFormatSmall,
+            authorRect,
+            m_dimTextBrush
+        );
+
+        // Clickable GitHub Repository Pill
+        float linkR = 9.0f * m_dpiScale;
+        D2D1_ROUNDED_RECT linkRRect = D2D1::RoundedRect(m_aboutLinkButton.rect, linkR, linkR);
+        m_activeBrush->SetOpacity(m_aboutLinkButton.isPressed ? 0.65f : (m_aboutLinkButton.isHovered ? 0.45f : 0.25f));
+        m_activeBorderBrush->SetOpacity(m_aboutLinkButton.isHovered ? 1.0f : 0.70f);
+        d2dContext->FillRoundedRectangle(&linkRRect, m_activeBrush);
+        d2dContext->DrawRoundedRectangle(&linkRRect, m_activeBorderBrush, 1.2f);
+        d2dContext->DrawText(
+            m_aboutLinkButton.label.c_str(),
+            static_cast<UINT32>(m_aboutLinkButton.label.length()),
+            m_textFormatSmall,
+            m_aboutLinkButton.rect,
+            m_textBrush
+        );
+    }
 }

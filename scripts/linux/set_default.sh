@@ -34,6 +34,8 @@ elif [ -f "./GhostView" ]; then
     TARGET_BIN="$(readlink -f "./GhostView")"
 elif [ -f "./ghostview" ]; then
     TARGET_BIN="$(readlink -f "./ghostview")"
+elif [ -f "$SCRIPT_DIR/../../GhostView" ]; then
+    TARGET_BIN="$(readlink -f "$SCRIPT_DIR/../../GhostView")"
 elif [ -f "$SCRIPT_DIR/bin/GhostView" ]; then
     TARGET_BIN="$(readlink -f "$SCRIPT_DIR/bin/GhostView")"
 elif [ -f "$SCRIPT_DIR/bin/ghostview" ]; then
@@ -87,6 +89,9 @@ if [ -f "$SCRIPT_DIR/ghostview.png" ]; then
 elif [ -f "./ghostview.png" ]; then
     cp -f "./ghostview.png" "$ICON_DEST/ghostview.png"
     cp -f "./ghostview.png" "$PIXMAP_DEST/ghostview.png"
+elif [ -f "$SCRIPT_DIR/../../assets/ghostview.png" ]; then
+    cp -f "$SCRIPT_DIR/../../assets/ghostview.png" "$ICON_DEST/ghostview.png"
+    cp -f "$SCRIPT_DIR/../../assets/ghostview.png" "$PIXMAP_DEST/ghostview.png"
 else
     # Gömülü SVG ikon oluştur (bağımsız çalışma garantisi)
     printf '%s
