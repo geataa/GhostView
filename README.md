@@ -193,25 +193,57 @@ Output: `./GhostView` (standalone Linux binary).
 
 ---
 
-## 🎮 Also From SkySoft / geataa on Steam
+## 🎮 Also From SkySoft / geataa
 
 > By day, I work full-time as a software engineer. Evenings and weekends are dedicated to my passion for indie game development. In the spare moments left over from crafting games, I build tailored, ultra-lightweight native tools like GhostView through modern **vibe coding** with AI.
-> 
-> When I'm not writing native tools, check out the game worlds I'm bringing to life on Steam:
+>
+> When I'm not writing native tools, check out the game worlds I'm bringing to life on **Steam**, **iOS**, and **Android**:
+
+### 🖥️ PC Games on Steam
 
 <div align="center">
 
-### 🧗 [BouncyClimb](https://store.steampowered.com/app/4787630/)
+#### 🧗 [BouncyClimb](https://store.steampowered.com/app/4787630/)
 *A high-octane, physics-defying multiplayer climbing and platforming adventure! Race against your friends, scale hazardous heights, and master the bounce.*
 
 [![Play BouncyClimb on Steam](https://img.shields.io/badge/Steam-BouncyClimb-1b2838?style=for-the-badge&logo=steam&logoColor=white)](https://store.steampowered.com/app/4787630/)
 
 ---
 
-### 🍸 [Neon Angora](https://store.steampowered.com/app/4447940/)
+#### 🍸 [Neon Angora](https://store.steampowered.com/app/4447940/)
 *A groundbreaking social simulation and nightclub roleplaying experience powered by Local LLM AI. No canned dialogue trees—speak your mind, influence dynamic NPCs, uncover secrets, and experience a living story that reacts to who you choose to be.*
 
 [![Play Neon Angora on Steam](https://img.shields.io/badge/Steam-Neon%20Angora-1b2838?style=for-the-badge&logo=steam&logoColor=white)](https://store.steampowered.com/app/4447940/)
+
+</div>
+
+---
+
+### 📱 Mobile Games (Free on iOS & Android Closed Beta)
+
+Both mobile titles are **free to play on iPhone (App Store)** and currently in **Android Closed Testing** on Google Play. If you have an Android device, joining with your Google Play Gmail account and staying opted in for **14 days** helps tremendously toward the public Play Store launch!
+
+<div align="center">
+
+#### 🌿 [Hedge & Haven](https://apps.apple.com/app/id6831953060)
+*A cozy yet clever 3D tactical puzzle game! Strategically place limited fences across terraced 3D gardens to protect your sleeping friend from nocturnal creatures and carve out the largest possible safe haven.*
+
+[![Download Hedge & Haven on the App Store](https://img.shields.io/badge/App_Store-Free_on_iOS-0D96F6?style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/id6831953060)
+
+**🤖 Android Closed Beta (2 quick steps):**
+1. [Join the Testers Google Group](https://groups.google.com/g/hedgehaven-testers/about)
+2. [Opt in & Download on Google Play](https://play.google.com/apps/testing/com.ilterurgup.hedgeandhaven)
+
+---
+
+#### 🧟 [FingerRace: Zombie Road](https://apps.apple.com/app/id6834077431)
+*A fast-paced, zombie-packed old-school arcade racing game! Dodge hazards, smash through hordes of the undead, and chase high scores in pure retro arcade style.*
+
+[![Download FingerRace: Zombie Road on the App Store](https://img.shields.io/badge/App_Store-Free_on_iOS-0D96F6?style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/id6834077431)
+
+**🤖 Android Closed Beta (2 quick steps):**
+1. [Join the Testers Google Group](https://groups.google.com/g/fingerrace-testers/about)
+2. [Opt in & Download on Google Play](https://play.google.com/apps/testing/com.ilterurgup.fingerrace)
 
 </div>
 
